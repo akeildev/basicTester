@@ -1,49 +1,50 @@
-# test-feature
+# basicTester
 
-Claude Code plugin that tests UI features by actually clicking through them in a real browser, recording video, and producing artifacts for GitHub PRs.
-
-## What it does
-
-After you build a UI feature, run `/test-feature:test-feature` and it will:
-
-1. Analyze your code changes to understand what you built
-2. Plan a test — what to click, what to expect at each step
-3. Open a real browser (headed, you watch it live)
-4. Click through the feature, fill forms, trigger actions
-5. Verify at every level: visual, API responses, console errors, state
-6. Record the entire session as video
-7. Speed up the video (3x default) and deliver it to Desktop, iMessage, or your PR
+Test UI features by actually clicking through them in a real browser, recording video with step captions and click indicators.
 
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_ORG/test-feature.git
-cd test-feature
-./install.sh
+git clone https://github.com/akeildev/basicTester.git
+cd basicTester && ./install.sh
+cp skills/test-feature/SKILL.md ~/.claude/commands/test-feature.md
 ```
 
-Requirements: Node.js 18+, Chrome/Chromium (auto-installed by Playwright), ffmpeg (optional, for video speed-up).
+Requirements: Node.js 18+, ffmpeg (`brew install ffmpeg`)
 
 ## Usage
 
 ```bash
-# Test a feature on your local dev server
-/test-feature:test-feature http://localhost:3000
+# Test a feature — video saved to Desktop at 3x speed
+/test-feature http://localhost:3000
 
 # Specify what to test
-/test-feature:test-feature http://localhost:3000 --feature "new color picker in settings"
+/test-feature http://localhost:3000 --feature "new signup form"
 
-# Speed up video 5x and save to Desktop
-/test-feature:test-feature http://localhost:3000 --speed 5 --deliver desktop
+# Send video to your phone via iMessage
+/test-feature http://localhost:3000 --deliver imessage
 
-# Send demo video via iMessage
-/test-feature:test-feature http://localhost:3000 --deliver imessage
+# Attach video + report to current GitHub PR
+/test-feature http://localhost:3000 --deliver pr
 
-# Attach to current GitHub PR
-/test-feature:test-feature http://localhost:3000 --deliver pr
+# All delivery methods
+/test-feature http://localhost:3000 --deliver all
 
-# All delivery options
-/test-feature:test-feature http://localhost:3000 --deliver all
+# Custom speed
+/test-feature http://localhost:3000 --speed 5
+```
+
+## First Run
+
+On first use with `--deliver imessage`, it asks for your phone number and saves it to `~/.basictester-config.json`. Edit that file to set defaults:
+
+```json
+{
+  "phone": "+15551234567",
+  "speed": 3,
+  "deliver": "desktop",
+  "devServerUrl": "http://localhost:3000"
+}
 ```
 
 ## What it produces
