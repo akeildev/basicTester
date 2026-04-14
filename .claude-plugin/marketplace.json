@@ -1,0 +1,13 @@
+{
+  "name": "test-feature",
+  "owner": {
+    "name": "Akeil Smith"
+  },
+  "plugins": [
+    {
+      "name": "test-feature",
+      "source": "./",
+      "description": "Click through UI features in a real browser, record video demos, attach to PRs"
+    }
+  ]
+}

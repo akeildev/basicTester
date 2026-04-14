@@ -1,0 +1,5 @@
+{
+  "name": "test-feature",
+  "description": "Test UI features with real browser interaction, video recording, and PR artifact generation",
+  "version": "1.0.0"
+}
