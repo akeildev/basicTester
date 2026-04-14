@@ -1,54 +1,69 @@
 # basicTester
 
-Test UI features by actually clicking through them in a real browser, recording video with step captions and click indicators.
+**Get a video demo of every feature you build — texted to your phone or saved to your Desktop.**
+
+basicTester is a Claude Code plugin that watches what you build, opens a real browser, clicks through your new features step by step, and records the whole thing as a polished video demo. You see exactly where it clicks, what it's testing, and whether everything actually works — not just screenshots, real interaction.
+
+Ship a feature. Get a video walkthrough on your phone 30 seconds later.
+
+## What you get
+
+After any UI change, basicTester:
+
+1. **Reads your code changes** and figures out what you just built
+2. **Plans the test** — maps out every click, every form fill, every expected outcome before touching the browser
+3. **Opens a real browser** and clicks through the feature live (you watch it happen)
+4. **Verifies everything actually works** — API responses came back 200, no console errors, the right elements appeared, form values saved correctly
+5. **Records a video** with step-by-step captions ("Step 3: Clicking submit button") and green click indicators showing exactly where it's clicking
+6. **Speeds it up 3x** and drops it on your Desktop or texts it to your phone
+
+The video isn't a screen recording of a terminal. It's a real browser walkthrough — the kind of demo you'd record manually to show your team, except the agent does it for you every time.
 
 ## Install
 
-### One-liner (recommended)
 ```bash
 claude plugin install --from https://github.com/akeildev/basicTester
 ```
 
-### Or manually
+Or from inside Claude Code:
+```
+/plugin marketplace add akeildev/basicTester
+/plugin install basicTester@basicTester
+```
+
+Or manually:
 ```bash
 git clone https://github.com/akeildev/basicTester.git
 cd basicTester && ./install.sh
 cp skills/test-feature/SKILL.md ~/.claude/commands/test-feature.md
 ```
 
-### Or from inside Claude Code
-```
-/plugin marketplace add akeildev/basicTester
-/plugin install basicTester@basicTester
-```
-
-Requirements: Node.js 18+, ffmpeg (`brew install ffmpeg`)
+Requires Node.js 18+ and ffmpeg (`brew install ffmpeg`).
 
 ## Usage
 
 ```bash
-# Test a feature — video saved to Desktop at 3x speed
+# Just test whatever you changed — video lands on your Desktop
 /test-feature http://localhost:3000
 
-# Specify what to test
-/test-feature http://localhost:3000 --feature "new signup form"
+# Tell it what to focus on
+/test-feature http://localhost:3000 --feature "new checkout flow"
 
-# Send video to your phone via iMessage
+# Get the video texted to your phone
 /test-feature http://localhost:3000 --deliver imessage
 
-# Attach video + report to current GitHub PR
+# Attach the video + test report to your GitHub PR
 /test-feature http://localhost:3000 --deliver pr
 
-# All delivery methods
+# Desktop + text + PR all at once
 /test-feature http://localhost:3000 --deliver all
-
-# Custom speed
-/test-feature http://localhost:3000 --speed 5
 ```
 
-## First Run
+## Configure it once, forget about it
 
-On first use with `--deliver imessage`, it asks for your phone number and saves it to `~/.basictester-config.json`. Edit that file to set defaults:
+On first run with `--deliver imessage`, it asks for your phone number and saves it. After that, every video goes straight to your phone — no prompts.
+
+Edit `~/.basictester-config.json` to set your defaults:
 
 ```json
 {
@@ -59,37 +74,38 @@ On first use with `--deliver imessage`, it asks for your phone number and saves 
 }
 ```
 
-## What it produces
+Set `"deliver": "imessage"` and every test run texts you the video automatically. Set `"deliver": "all"` and it saves to Desktop, texts you, and attaches to your PR.
 
-```
-test-feature-artifacts/
-├── demo.mp4                  # Sped-up video of the full walkthrough
-├── TEST-PLAN.md              # What was tested and why
-├── DEMO-REPORT.md            # Step-by-step results (pass/fail)
-├── video/                    # Raw recording
-└── screenshots/              # Step-by-step evidence
-```
+## What the video looks like
 
-## How it works
+- **Step captions** at the bottom of every frame — "STEP 4: Filling in email field"
+- **Green click indicators** that pulse at every click point so you can follow along
+- **3x speed by default** (configurable with `--speed`) — a 2-minute test becomes a 40-second video
+- **Real browser, real interactions** — not a slideshow of screenshots
 
-The plugin bundles its own browser automation engine built on Playwright. No external dependencies on gsd-browser or agent-browser.
+## When to use it
 
-The engine provides 30+ commands for browser interaction: navigation, element snapshots with versioned refs, clicking, typing, form filling, 17 assertion kinds, 15 semantic intents, console/network log inspection, visual diffing, and more.
+- **After every PR** — attach a video demo so reviewers can see the feature working without cloning the branch
+- **After finishing a feature** — verify it actually works end-to-end before calling it done
+- **On staging** — point it at any URL and watch it click through your app
+- **Before a demo** — generate a polished walkthrough video in seconds
 
-The browser always runs headed — you see it working in real time.
+## What it actually verifies (not just screenshots)
 
-## Engine CLI (for advanced use)
+basicTester doesn't just look at the page. It checks:
 
-You can also use the engine directly:
+- **Visual** — text appeared, elements visible/hidden, correct content rendered
+- **API/Network** — right requests fired, got 200 responses, no failed requests
+- **Console** — no JavaScript errors or uncaught exceptions
+- **State** — form values correct, checkboxes checked, URL changed as expected
+- **Element counts** — right number of list items, cards, rows rendered
 
-```bash
-cd test-feature/engine
-node cli.mjs start --url http://localhost:3000 --video ./artifacts
-node cli.mjs snapshot
-node cli.mjs click-ref @v1:e3
-node cli.mjs assert '[{"kind":"text_visible","text":"Welcome"}]'
-node cli.mjs console
-node cli.mjs network
-node cli.mjs screenshot ./step.png
-node cli.mjs stop
-```
+If something fails, it captures a full debug bundle (screenshot + console logs + network logs + accessibility tree) and tells you *why* it failed, not just that it did.
+
+## How it works under the hood
+
+basicTester bundles its own browser automation engine built on Playwright. No external dependencies — everything is self-contained in the plugin.
+
+The engine provides 30+ commands: navigation, element snapshots with versioned refs, clicking, typing, smart form filling (finds fields by label), 17 assertion kinds, 15 semantic intents (like "accept cookies" or "submit form"), console/network log inspection, visual diffing, and more.
+
+The browser always runs headed. You see it working in real time.
