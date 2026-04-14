@@ -4,10 +4,22 @@ Test UI features by actually clicking through them in a real browser, recording 
 
 ## Install
 
+### One-liner (recommended)
+```bash
+claude plugin install --from https://github.com/akeildev/basicTester
+```
+
+### Or manually
 ```bash
 git clone https://github.com/akeildev/basicTester.git
 cd basicTester && ./install.sh
 cp skills/test-feature/SKILL.md ~/.claude/commands/test-feature.md
+```
+
+### Or from inside Claude Code
+```
+/plugin marketplace add akeildev/basicTester
+/plugin install basicTester@basicTester
 ```
 
 Requirements: Node.js 18+, ffmpeg (`brew install ffmpeg`)
